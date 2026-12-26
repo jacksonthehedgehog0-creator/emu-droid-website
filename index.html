@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e1b">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta name="description" content="Emu-droid is a Liquid Glass iPad client for your Android Emulator workspace.">
+<title>Emu-droid — Android workspace for iPad</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080e1b;
+  --ink: #f3f7ff;
+  --muted: #a6b5ca;
+  --mint: #79f0d4;
+  --lavender: #b2a3ff;
+  --line: rgba(180,211,237,.17);
+  --glass: rgba(29,46,69,.63);
+  --max: 1320px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 100px; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse 850px 560px at 86% 17%, #1c2951 0%, transparent 70%),
+              radial-gradient(ellipse 650px 480px at 52% 2%, #10333a 0%, transparent 72%), var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+a { color: inherit; text-decoration: none; }
+button, a { -webkit-tap-highlight-color: transparent; }
+button { font: inherit; color: inherit; }
+button:focus-visible, a:focus-visible { outline: 2px solid var(--mint); outline-offset: 4px; }
+svg { display: block; }
+.sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.icon { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+.mark { width: 42px; height: 42px; flex: none; border-radius: 13px; box-shadow: 0 5px 22px #40d8bd26; }
+.wrap { width: min(var(--max), calc(100% - 96px)); margin-inline: auto; }
+.topbar { position: sticky; top: 0; z-index: 10; background: rgba(8,14,27,.72); backdrop-filter: blur(24px); border-bottom: 1px solid var(--line); }
+.nav { height: 78px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.brand { display: inline-flex; align-items: center; gap: 12px; font-size: 23px; font-weight: 730; letter-spacing: -.065em; white-space: nowrap; }
+.nav-links { display: flex; gap: 34px; align-items: center; color: var(--muted); font-size: 14px; font-weight: 560; }
+.nav-links a:hover, .nav-links a.active { color: var(--ink); }
+.nav-cta { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border: 1px solid #83e8ce55; background: #79f0d413; color: var(--mint); border-radius: 100px; font-weight: 650; font-size: 14px; }
+.nav-cta .icon { width: 16px; height: 16px; }
+.hero { min-height: 625px; display: grid; grid-template-columns: minmax(0,.91fr) minmax(0,1.09fr); align-items: center; gap: 34px; padding-block: 68px 76px; }
+.hero-copy { position: relative; z-index: 1; }
+.eyebrow { display: inline-flex; align-items: center; gap: 9px; border: 1px solid #72efd23b; background: #5ce1bc0e; padding: 7px 13px; border-radius: 100px; color: var(--mint); font-size: 11px; font-weight: 750; text-transform: uppercase; letter-spacing: .15em; }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 13px #79f0d480; flex: none; }
+h1 { font-size: clamp(48px, 5.7vw, 88px); line-height: .99; font-weight: 740; letter-spacing: -.075em; margin: 26px 0 22px; max-width: 680px; }
+h1 span { display: block; color: var(--mint); background: linear-gradient(100deg, #9afbe0 1%, #91d7ff 56%, #b9aaff 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.lead { color: #bbc8da; font-size: clamp(16px, 1.35vw, 20px); line-height: 1.6; max-width: 520px; margin: 0; }
+.actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 30px; }
+.button { min-height: 52px; padding: 13px 21px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; border-radius: 100px; font-size: 15px; font-weight: 700; border: 1px solid var(--line); transition: transform .18s ease, background .18s ease, box-shadow .18s ease; }
+.button:hover { transform: translateY(-2px); }
+.button.primary { color: #09241f; background: linear-gradient(115deg, #a8ffe6, #70e8cc); border-color: #c0ffeb; box-shadow: 0 9px 32px #53dbb72e, inset 0 1px 0 #fff8; }
+.button.secondary { background: #23364c77; color: var(--ink); backdrop-filter: blur(14px); }
+.fine { margin: 13px 0 0; font-size: 12px; color: #93a3ba; }
+.meta { margin-top: 35px; display: flex; align-items: center; flex-wrap: wrap; gap: 0; color: var(--muted); font-size: 12px; font-weight: 600; letter-spacing: .015em; }
+.meta span { display: inline-flex; align-items: center; gap: 7px; padding: 0 14px; border-right: 1px solid #8196ac45; }
+.meta span:first-child { padding-left: 0; }
+.meta span:last-child { border: 0; }
+.meta .icon { color: var(--lavender); width: 15px; height: 15px; }
+.hero-art { position: relative; isolation: isolate; min-width: 0; padding: 42px 5px 24px 5px; }
+.hero-art::before {
+  content: ""; position: absolute; inset: -45px -35px -20px; z-index: -2; pointer-events: none;
+  background: radial-gradient(ellipse at 40% 34%, #37c8bd49, transparent 47%),
+              radial-gradient(ellipse at 82% 62%, #8069ec53, transparent 50%);
+  filter: blur(12px);
+}
+.art-grid { position: absolute; inset: -30px -20px -30px; z-index: -1; overflow: hidden; pointer-events: none; mask-image: radial-gradient(ellipse, #000 15%, transparent 72%); }
+.art-grid::before { content: ""; position: absolute; inset: 0; background-image: linear-gradient(#b5e9f124 1px, transparent 1px), linear-gradient(90deg,#b5e9f124 1px,transparent 1px); background-size: 32px 32px; transform: perspective(480px) rotateX(35deg) scale(1.2); }
+.orbit { position: absolute; z-index: -1; pointer-events: none; border: 1px solid #a6dce827; border-radius: 50%; transform: rotate(-22deg); }
+.orbit.one { width: 110%; height: 72%; top: 9%; left: -6%; }
+.orbit.two { width: 95%; height: 88%; top: 0; left: 3%; border-color: #9c91ff29; }
+.tablet {
+  position: relative; padding: 1.65%; border-radius: clamp(20px, 3vw, 45px);
+  background: linear-gradient(140deg, #7890a4 0%, #2a394a 12%, #101724 36%, #596878 81%, #a7adbd 100%);
+  box-shadow: 0 40px 85px #0205119c, 0 12px 25px #02051190, 0 0 0 1px #c7dce05c;
+  transform: perspective(1200px) rotateY(-5deg) rotateZ(-2deg);
+}
+.tablet::after { content: ""; position: absolute; width: 5px; height: 5px; top: .7%; left: 50%; background: #28455e; border-radius: 50%; box-shadow: 0 0 0 1px #080c18; }
+.tablet-screen { container-type: inline-size; aspect-ratio: 1.49; overflow: hidden; border: 1px solid #b8dce333; border-radius: clamp(14px, 2vw, 30px); background: radial-gradient(ellipse at 10% 10%, #225a61 0%, transparent 52%), radial-gradient(ellipse at 100% 100%, #493c84 0%, transparent 54%), #111b31; }
+.preview-shell { height: 100%; padding: 3.2cqw; display: flex; flex-direction: column; gap: 2.8cqw; }
+.preview-nav { display: flex; align-items: center; justify-content: space-between; gap: 1cqw; border-bottom: 1px solid #c4d9f02b; padding-bottom: 2cqw; }
+.mini-brand { display: flex; align-items: center; gap: 1.1cqw; font-size: 2.35cqw; font-weight: 700; white-space: nowrap; letter-spacing: -.05em; }
+.mini-brand svg { width: 5cqw; height: 5cqw; border-radius: 1.5cqw; }
+.preview-tabs { display: flex; padding: .65cqw; gap: .25cqw; border: 1px solid #b9d4f02d; background: #111d3180; border-radius: 10cqw; }
+.preview-tabs button { cursor: pointer; border: none; border-radius: 8cqw; background: transparent; color: #c0cde1; font-size: 1.8cqw; line-height: 1.15; font-weight: 600; padding: 1cqw 1.25cqw; }
+.preview-tabs button[aria-selected="true"] { background: #81ebd340; color: #c0ffeb; box-shadow: inset 0 0 0 1px #a5f8e13d; }
+.preview-heading { font-size: 5cqw; letter-spacing: -.06em; font-weight: 730; line-height: 1; margin: 0; }
+.preview-caption { font-size: 1.9cqw; color: #b8c8d8; margin: .9cqw 0 0; line-height: 1.3; }
+.preview-content { flex: 1; min-height: 0; display: grid; grid-template-columns: 1.34fr .86fr; gap: 2cqw; }
+.mini-glass { background: linear-gradient(135deg,#aec9ec24,#6983ae0f); border: 1px solid #b8d3ee38; border-radius: 3.2cqw; box-shadow: inset 0 1px 0 #ffffff14, 0 6px 14px #06102026; backdrop-filter: blur(12px); }
+.mini-stage { padding: 2cqw; display: flex; flex-direction: column; gap: 1.6cqw; min-height: 0; }
+.mini-title { font-size: 2.2cqw; font-weight: 700; display: flex; align-items: center; gap: .8cqw; line-height: 1.2; }
+.mini-title .icon { width: 2.8cqw; height: 2.8cqw; }
+.mini-display { flex: 1; min-height: 0; background: #080e1bbc; border: 1px solid #a5b9de19; border-radius: 2.5cqw; display: grid; place-items: center; overflow: hidden; }
+.phone { position: relative; height: 88%; aspect-ratio: .54; border: .45cqw solid #bacde27a; border-radius: 3cqw; overflow: hidden; box-shadow: 0 1.7cqw 3cqw #0008; }
+.phone > svg { width: 100%; height: 100%; }
+.phone-clock { position: absolute; top: 17%; width: 100%; text-align: center; font-size: 4.3cqw; line-height: 1; font-weight: 300; letter-spacing: -.07em; color: #fff; }
+.phone-icons { position: absolute; bottom: 9%; left: 9%; right: 9%; display: grid; grid-template-columns: repeat(4,1fr); gap: .8cqw; }
+.phone-icons i { aspect-ratio: 1; border-radius: .8cqw; background: linear-gradient(140deg,#b5f8dd,#4389e0); }
+.phone-icons i:nth-child(2n) { background: linear-gradient(140deg,#fea9dc,#8658dc); }
+.phone-icons i:nth-child(3n) { background: linear-gradient(140deg,#ffd193,#f07775); }
+.mini-side { display: flex; flex-direction: column; gap: 1.6cqw; min-height: 0; }
+.mini-card { padding: 2.4cqw; }
+.mini-card h3 { margin: 1.4cqw 0 .7cqw; font-size: 2.8cqw; line-height: 1.12; letter-spacing: -.045em; }
+.mini-card p { font-size: 1.85cqw; color: #c2cede; line-height: 1.35; margin: 0; }
+.mini-glyph { width: 5.3cqw; height: 5.3cqw; border-radius: 1.7cqw; display: grid; place-items: center; background: #70e8c82c; color: var(--mint); border: 1px solid #91f5de55; }
+.mini-glyph .icon { width: 3cqw; height: 3cqw; }
+.mini-button { display: inline-flex; margin-top: 1.5cqw; font-size: 1.8cqw; font-weight: 700; padding: .9cqw 1.8cqw; border-radius: 8cqw; background: #6edcc64d; color: #c8ffed; border: 1px solid #9cf8dc4d; }
+.mini-lines { display: grid; gap: 1.2cqw; margin-top: 1.4cqw; }
+.mini-line { display: flex; align-items: center; gap: 1cqw; font-size: 1.8cqw; color: #d8e1ed; }
+.mini-line i { height: 1.6cqw; width: 1.6cqw; border-radius: 50%; background: #ad9aff; }
+.preview-list { grid-column: 1 / -1; padding: 2.5cqw; display: flex; flex-direction: column; gap: 1.6cqw; }
+.preview-row { display: flex; align-items: center; gap: 1.5cqw; padding: 1.4cqw; border-radius: 1.8cqw; background: #b6cdea13; font-size: 2.1cqw; }
+.preview-row .icon { color: var(--mint); width: 2.8cqw; height: 2.8cqw; }
+.art-caption { display: flex; align-items: center; justify-content: center; gap: 9px; margin-top: 28px; color: #a9bbd0; font-size: 10px; font-weight: 700; letter-spacing: .17em; text-transform: uppercase; }
+.art-caption::before, .art-caption::after { content: ""; width: 28px; height: 1px; background: #a7b9cd60; }
+.art-caption .dot { width: 6px; height: 6px; }
+.mobile-preview-tabs { display: none; }
+.section { padding-block: 68px; border-top: 1px solid var(--line); }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 24px; margin-bottom: 28px; }
+.kicker { margin: 0 0 9px; color: var(--mint); text-transform: uppercase; font-size: 11px; font-weight: 750; letter-spacing: .17em; }
+h2 { margin: 0; font-size: clamp(32px, 3.7vw, 53px); line-height: 1.07; letter-spacing: -.065em; font-weight: 710; }
+.section-desc { margin: 0; color: var(--muted); max-width: 390px; font-size: 15px; }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.feature { position: relative; min-height: 202px; padding: 23px; border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(145deg,#2d425b80,#14243a70); box-shadow: inset 0 1px 0 #ffffff10; overflow: hidden; }
+.feature:nth-child(2) { background: linear-gradient(145deg,#38346180,#19263b70); }
+.feature:nth-child(3) { background: linear-gradient(145deg,#234c4c80,#18263b70); }
+.feature-top { display: flex; align-items: center; justify-content: space-between; }
+.feature-icon { width: 42px; height: 42px; border-radius: 14px; display: grid; place-items: center; color: var(--mint); border: 1px solid #9cf9e144; background: #74e8ca19; }
+.feature:nth-child(2) .feature-icon { color: var(--lavender); background: #a18dff1c; border-color: #bcaeff44; }
+.number { font-size: 12px; color: #a1b3ca; font-variant-numeric: tabular-nums; letter-spacing: .08em; }
+.feature h3 { margin: 19px 0 6px; font-size: 21px; letter-spacing: -.045em; }
+.feature p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.setup-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 55px; }
+.setup-intro p:not(.kicker) { color: var(--muted); max-width: 380px; }
+.steps { display: grid; gap: 12px; }
+.step { display: flex; gap: 16px; padding: 18px 20px; border: 1px solid var(--line); border-radius: 20px; background: #22324a70; }
+.step-index { width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; color: var(--mint); background: #79f0d419; border: 1px solid #79f0d444; font-size: 13px; font-weight: 750; flex: none; }
+.step h3 { font-size: 17px; margin: 1px 0 3px; letter-spacing: -.025em; }
+.step p { font-size: 14px; margin: 0; color: var(--muted); }
+.step a { color: var(--mint); text-decoration: underline; text-underline-offset: 3px; }
+footer { border-top: 1px solid var(--line); padding: 25px 0 32px; }
+.footer-row { display: flex; justify-content: space-between; align-items: center; gap: 18px; color: var(--muted); font-size: 13px; }
+.footer-row .brand { color: var(--ink); font-size: 18px; }
+.footer-row .mark { width: 31px; height: 31px; border-radius: 10px; }
+@media (min-width: 1500px) { .hero { min-height: 700px; } }
+@media (max-width: 1000px) {
+  .wrap { width: min(var(--max), calc(100% - 56px)); }
+  .hero { gap: 22px; min-height: 540px; padding-block: 50px; }
+  h1 { font-size: clamp(42px, 5.7vw, 64px); }
+  .meta { margin-top: 23px; }
+  .meta span { padding: 0 9px; }
+  .nav-links { gap: 20px; }
+}
+@media (max-width: 760px) {
+  .wrap { width: calc(100% - 36px); }
+  .nav { height: 66px; }
+  .brand { font-size: 21px; gap: 9px; }
+  .mark { width: 36px; height: 36px; border-radius: 11px; }
+  .nav-links { display: none; }
+  .nav-cta { padding: 8px 12px; font-size: 13px; }
+  .hero { grid-template-columns: 1fr; gap: 10px; padding-block: 42px 35px; }
+  h1 { font-size: clamp(46px, 10vw, 72px); margin: 20px 0 16px; }
+  .lead { font-size: 16px; }
+  .actions { margin-top: 22px; gap: 9px; }
+  .button { padding: 11px 16px; min-height: 46px; font-size: 14px; }
+  .hero-art { padding: 32px 5px 10px; max-width: 640px; width: 100%; margin-inline: auto; }
+  .art-caption { margin-top: 19px; }
+  .mobile-preview-tabs { display: flex; justify-content: center; gap: 6px; margin-top: 12px; }
+  .mobile-preview-tabs button { min-height: 36px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 100px; background: #27395180; font-size: 12px; cursor: pointer; }
+  .mobile-preview-tabs button[aria-pressed="true"] { color: var(--mint); border-color: #79f0d466; background: #79f0d41c; }
+  .section { padding-block: 40px; }
+  .section-head { display: block; margin-bottom: 20px; }
+  .section-desc { margin-top: 10px; }
+  .features, .setup-grid { grid-template-columns: 1fr; gap: 12px; }
+  .feature { min-height: 0; padding: 18px; }
+  .feature h3 { margin-top: 13px; }
+  .footer-row { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logo-bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#075262"/><stop offset="1" stop-color="#40307e"/></linearGradient>
+    <linearGradient id="logo-glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#70f0da"/><stop offset="1" stop-color="#7159db"/></linearGradient>
+    <symbol id="logo" viewBox="0 0 64 64">
+      <rect width="64" height="64" rx="18" fill="url(#logo-bg)"/>
+      <rect x="14" y="10" width="29" height="43" rx="7" transform="rotate(-17 28.5 31.5)" fill="#41bfb8" fill-opacity=".7" stroke="#8ff6e6" stroke-width="1.3"/>
+      <g transform="rotate(10 36 33)">
+        <rect x="22" y="12" width="29" height="43" rx="6" fill="url(#logo-glass)" stroke="#c5fff2" stroke-width="1.4"/>
+        <rect x="24.4" y="14.4" width="24.2" height="38.2" rx="4.6" fill="#264360"/>
+        <path d="M29.5 27l-2-3m14 3 2-3" stroke="#a5f9e4" stroke-width="1.2" stroke-linecap="round"/>
+        <rect x="27.5" y="26" width="18" height="10" rx="4.2" fill="#8cebd5"/>
+        <circle cx="32.5" cy="31" r="1.1" fill="#1a4b5b"/><circle cx="40.5" cy="31" r="1.1" fill="#1a4b5b"/>
+        <path d="M32 48h9" stroke="#ddfff3" stroke-width="1.5" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-display" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="3"/><path d="M8 21h8m-4-4v4"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5"/></symbol>
+    <symbol id="i-touch" viewBox="0 0 24 24"><path d="M9 12V6a2 2 0 0 1 4 0v5l2-1 5 3v4a5 5 0 0 1-5 5h-3l-5-6c-2-2 0-4 2-4Z"/><path d="M5 8a7 7 0 0 1 2-5m10 5a7 7 0 0 0-2-5"/></symbol>
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="3"/><rect x="9" y="9" width="6" height="6" rx="1"/><path d="M9 3v3m6-3v3m-6 12v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h7m5 0h4M4 17h4m5 0h7"/><circle cx="13" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></symbol>
+    <symbol id="i-glass" viewBox="0 0 24 24"><path d="m12 2 8 5v10l-8 5-8-5V7l8-5Z M4 7l8 5 8-5m-8 5v10"/></symbol>
+    <symbol id="i-link" viewBox="0 0 24 24"><path d="m10 14 4-4m-6 7-1 1a4 4 0 0 1-6-6l5-5a4 4 0 0 1 6 0m0 10a4 4 0 0 0 6 0l5-5a4 4 0 0 0-6-6l-1 1" transform="translate(0 1) scale(.95)"/></symbol>
+  </defs>
+</svg>
+<header class="topbar">
+  <div class="wrap nav">
+    <a class="brand" href="#overview" aria-label="Emu-droid home"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg>Emu-droid</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#features">Features</a>
+      <a href="#setup">Setup</a>
+    </nav>
+    <a class="nav-cta" href="assets/Emu-droid-unsigned.ipa" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Get the IPA</a>
+  </div>
+</header>
+<main>
+  <section class="wrap hero" id="overview">
+    <div class="hero-copy">
+      <div class="eyebrow"><span class="dot"></span>Native iPad client</div>
+      <h1>Your Android workspace.<span>On iPad.</span></h1>
+      <p class="lead">Meet Emu-droid. A Liquid Glass workspace for viewing and controlling your Android Emulator from your iPad.</p>
+      <div class="actions">
+        <a class="button primary" href="assets/Emu-droid-unsigned.ipa" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Download IPA</a>
+        <a class="button secondary" href="#features">Explore features <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      </div>
+      <p class="fine">Unsigned build · Signing required for installation</p>
+      <div class="meta" aria-label="App technologies">
+        <span><svg class="icon" aria-hidden="true"><use href="#i-glass"/></svg>Liquid Glass</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>SwiftUI</span>
+        <span><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg>iPadOS 26+</span>
+      </div>
+    </div>
+    <div class="hero-art">
+      <div class="art-grid"></div><div class="orbit one"></div><div class="orbit two"></div>
+      <div class="tablet">
+        <div class="tablet-screen">
+          <div class="preview-shell">
+            <div class="preview-nav">
+              <div class="mini-brand"><svg aria-hidden="true"><use href="#logo"/></svg>Emu-droid</div>
+              <div class="preview-tabs" role="tablist" aria-label="App preview tabs">
+                <button type="button" role="tab" id="tab-session" aria-controls="preview-panel" aria-selected="true" data-tab="session">Session</button>
+                <button type="button" role="tab" id="tab-apps" aria-controls="preview-panel" aria-selected="false" data-tab="apps" tabindex="-1">Apps</button>
+                <button type="button" role="tab" id="tab-devices" aria-controls="preview-panel" aria-selected="false" data-tab="devices" tabindex="-1">Devices</button>
+                <button type="button" role="tab" id="tab-settings" aria-controls="preview-panel" aria-selected="false" data-tab="settings" tabindex="-1">Settings</button>
+              </div>
+            </div>
+            <div>
+              <h2 class="preview-heading" id="preview-heading">Session</h2>
+              <p class="preview-caption" id="preview-caption">Your Android workspace, presented on iPad.</p>
+            </div>
+            <div class="preview-content" id="preview-panel" role="tabpanel" aria-labelledby="tab-session">
+              <div class="mini-glass mini-stage">
+                <div class="mini-title"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg>Display</div>
+                <div class="mini-display">
+                  <div class="phone">
+                    <svg viewBox="0 0 120 224" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#173956"/><stop offset=".55" stop-color="#5365ac"/><stop offset="1" stop-color="#5b2d93"/></linearGradient>
+                        <linearGradient id="wave" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#77eed7"/><stop offset=".48" stop-color="#5e9ddd"/><stop offset="1" stop-color="#8e64db"/></linearGradient>
+                      </defs>
+                      <path fill="url(#wall)" d="M0 0h120v224H0z"/>
+                      <path fill="url(#wave)" d="M-35 198C-1 148 2 104 48 84S100 31 143 13v225H-35Z"/>
+                      <path fill="#473a90" opacity=".8" d="M-26 229c54-56 68-92 103-109 22-11 40-33 60-66v180Z"/>
+                      <path fill="#9176dd" opacity=".65" d="M-15 228c49-29 62-60 93-75 25-12 44-29 58-47v125Z"/>
+                      <path stroke="#d6d0ff" stroke-opacity=".35" fill="none" d="M-20 211c49-42 57-81 101-102 24-12 44-35 61-63"/>
+                      <path stroke="#fff" stroke-linecap="round" stroke-width="2" d="M41 217h38"/>
+                    </svg>
+                    <div class="phone-clock">9:41</div>
+                    <div class="phone-icons" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+                  </div>
+                </div>
+              </div>
+              <div class="mini-side">
+                <div class="mini-glass mini-card">
+                  <div class="mini-glyph"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg></div>
+                  <h3>Connect a device</h3>
+                  <p>Pair with your host bridge.</p>
+                  <span class="mini-button">Connect bridge</span>
+                </div>
+                <div class="mini-glass mini-card">
+                  <div class="mini-title">Workspace</div>
+                  <div class="mini-lines">
+                    <div class="mini-line"><i></i>Touch input</div>
+                    <div class="mini-line"><i></i>Android apps</div>
+                    <div class="mini-line"><i></i>Host devices</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="art-caption"><span class="dot"></span>Interactive app preview</div>
+      <div class="mobile-preview-tabs" aria-label="Choose preview screen">
+        <button type="button" data-preview-select="session" aria-pressed="true">Session</button>
+        <button type="button" data-preview-select="apps" aria-pressed="false">Apps</button>
+        <button type="button" data-preview-select="devices" aria-pressed="false">Devices</button>
+        <button type="button" data-preview-select="settings" aria-pressed="false">Settings</button>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="features">
+    <div class="wrap">
+      <div class="section-head">
+        <div><p class="kicker">01 / Features</p><h2>Built for the session.</h2></div>
+        <p class="section-desc">A focused iPad interface for the tools you use around an Android emulator.</p>
+      </div>
+      <div class="features">
+        <article class="feature">
+          <div class="feature-top"><div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-touch"/></svg></div><span class="number">01</span></div>
+          <h3>Touch controls</h3>
+          <p>Tap, swipe and hold on the streamed display. Use navigation controls and send text to Android.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-top"><div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg></div><span class="number">02</span></div>
+          <h3>App library</h3>
+          <p>Browse installed packages, launch apps and install APK files onto your host emulator.</p>
+        </article>
+        <article class="feature">
+          <div class="feature-top"><div class="feature-icon"><svg class="icon" aria-hidden="true"><use href="#i-glass"/></svg></div><span class="number">03</span></div>
+          <h3>Liquid Glass UI</h3>
+          <p>Native SwiftUI panels, glass controls and TabView navigation keep the workspace organized.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+  <section class="section" id="setup">
+    <div class="wrap setup-grid">
+      <div class="setup-intro">
+        <p class="kicker">02 / Setup</p>
+        <h2>Connect your host.</h2>
+        <p>Emu-droid streams a running Android Emulator from a computer over your local network. Android runs on the host computer.</p>
+        <a class="button secondary" href="assets/Emu-droid-source.zip" download><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Get source &amp; bridge</a>
+      </div>
+      <div class="steps">
+        <article class="step"><span class="step-index">1</span><div><h3>Prepare Android</h3><p>Start an Android Virtual Device in Android Studio on your computer.</p></div></article>
+        <article class="step"><span class="step-index">2</span><div><h3>Run the host bridge</h3><p>Download the source package, extract it and start <code>Host/bridge.py</code> with Python. Setup instructions are in the README.</p></div></article>
+        <article class="step"><span class="step-index">3</span><div><h3>Connect on iPad</h3><p>Sign and install the IPA using your supported installation method. Enter the bridge address and pairing token in Emu-droid.</p></div></article>
+      </div>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap footer-row">
+    <a class="brand" href="#overview"><svg class="mark" aria-hidden="true"><use href="#logo"/></svg>Emu-droid</a>
+    <span>iPad client · Host-based Android workspace</span>
+  </div>
+</footer>
+<template id="preview-apps">
+  <div class="mini-glass preview-list">
+    <div class="mini-title"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Application library</div>
+    <div class="preview-row"><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Installed packages</div>
+    <div class="preview-row"><svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>Install APK</div>
+    <div class="preview-row"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg>Launch an app</div>
+  </div>
+</template>
+<template id="preview-devices">
+  <div class="mini-glass preview-list">
+    <div class="mini-title"><svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>Host devices</div>
+    <div class="preview-row"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg>Android Virtual Device</div>
+    <div class="preview-row"><svg class="icon" aria-hidden="true"><use href="#i-link"/></svg>Connect bridge</div>
+  </div>
+</template>
+<template id="preview-settings">
+  <div class="mini-glass preview-list">
+    <div class="mini-title"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Workspace settings</div>
+    <div class="preview-row"><svg class="icon" aria-hidden="true"><use href="#i-display"/></svg>Frame refresh interval</div>
+    <div class="preview-row"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Android controls</div>
+  </div>
+</template>
+<script>
+(function () {
+  const tabs = Array.from(document.querySelectorAll('[data-tab]'));
+  const mobileTabs = Array.from(document.querySelectorAll('[data-preview-select]'));
+  const panel = document.getElementById('preview-panel');
+  const heading = document.getElementById('preview-heading');
+  const caption = document.getElementById('preview-caption');
+  const sessionMarkup = panel.innerHTML;
+  const captions = {
+    session: 'Your Android workspace, presented on iPad.',
+    apps: 'Manage apps on the selected Android device.',
+    devices: 'Choose a running emulator from your host.',
+    settings: 'Configure your streaming workspace.'
+  };
+  function select(tab, focus) {
+    const key = tab.dataset.tab;
+    tabs.forEach(function (item) {
+      const active = item === tab;
+      item.setAttribute('aria-selected', String(active));
+      item.tabIndex = active ? 0 : -1;
+    });
+    mobileTabs.forEach(function (item) {
+      item.setAttribute('aria-pressed', String(item.dataset.previewSelect === key));
+    });
+    heading.textContent = tab.textContent;
+    caption.textContent = captions[key];
+    panel.setAttribute('aria-labelledby', tab.id);
+    if (key === 'session') panel.innerHTML = sessionMarkup;
+    else panel.replaceChildren(document.getElementById('preview-' + key).content.cloneNode(true));
+    if (focus) tab.focus();
+  }
+  tabs.forEach(function (tab, index) {
+    tab.addEventListener('click', function () { select(tab, false); });
+    tab.addEventListener('keydown', function (event) {
+      let next = index;
+      if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+      else if (event.key === 'ArrowLeft') next = (index + tabs.length - 1) % tabs.length;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = tabs.length - 1;
+      else return;
+      event.preventDefault();
+      select(tabs[next], true);
+    });
+  });
+  mobileTabs.forEach(function (button) {
+    button.addEventListener('click', function () {
+      const tab = tabs.find(function (item) { return item.dataset.tab === button.dataset.previewSelect; });
+      if (tab) select(tab, false);
+    });
+  });
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a'));
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting) navLinks.forEach(function (link) {
+          link.classList.toggle('active', link.getAttribute('href') === '#' + entry.target.id);
+        });
+      });
+    }, { rootMargin: '-15% 0px -55% 0px' });
+    ['overview', 'features', 'setup'].forEach(function (id) { observer.observe(document.getElementById(id)); });
+  }
+}());
+</script>
+</body>
+</html>
+
